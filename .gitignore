@@ -1,0 +1,8 @@
+# Keep all plaintext datasets & unencrypted bundle local-only (never pushed to public GitHub)
+data/
+vault-data.js
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vercel

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Split Arts — Portfolio Vault</title>
+  <link rel="icon" type="image/png" href="assets/split-arts-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- ShadCN Team PIN Lock Gate -->
+  <div class="lock-gate" id="lockGate" aria-label="Vault lock screen">
+    <div class="lock-card" id="lockCard">
+      <img src="assets/split-arts-logo.png" alt="Split Arts" class="lock-logo">
+      <div class="lock-heading">
+        <h1 class="lock-title">Team Portfolio Vault</h1>
+        <p class="lock-desc" id="lockDesc">Enter 5-digit team PIN to unlock</p>
+      </div>
+
+      <form id="lockForm" class="lock-form" autocomplete="off">
+        <div class="otp-group" id="otpGroup" role="group" aria-label="Team PIN"></div>
+
+        <div class="passcode-wrap" id="passcodeWrap" style="display:none">
+          <input type="password" id="passcodeInput" class="ui-input" placeholder="Enter team passcode" autocomplete="off">
+          <button type="submit" class="ui-btn ui-btn-primary" style="width:100%">Unlock vault</button>
+        </div>
+
+        <div class="lock-feedback" id="lockFeedback" role="alert" aria-live="polite"></div>
+
+        <label class="remember-row">
+          <input type="checkbox" id="rememberDevice" class="ui-checkbox" checked>
+          <span>Remember on this device</span>
+        </label>
+      </form>
+    </div>
+  </div>
+
+  <div class="app-shell locked" id="appShell">
+  <!-- Minimal ShadCN Topbar -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand" id="brandHome" role="button" tabindex="0" aria-label="Reset to all items">
+        <img src="assets/split-arts-logo.png" alt="Split Arts" class="brand-logo-img">
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-name">Vault</span>
+        <span class="ui-badge ui-badge-secondary brand-count" id="totalCountBadge">580</span>
+      </div>
+
+      <div class="header-actions">
+        <button class="ui-btn ui-btn-ghost ui-btn-icon" id="lockVaultBtn" title="Lock vault" aria-label="Lock vault">
+          <svg width="14.5" height="14.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </button>
+
+        <button class="ui-btn ui-btn-ghost ui-btn-icon" id="themeToggleBtn" title="Toggle theme" aria-label="Toggle dark or light theme">
+          <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+
+        <button class="ui-btn ui-btn-outline" id="openPitchBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/></svg>
+          <span>Pitch</span>
+          <span class="ui-badge ui-badge-primary pitch-pill" id="pitchBadge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- Command Search Section -->
+    <section class="search-section">
+      <div class="command-bar" id="commandBar">
+        <svg class="command-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input
+          type="text"
+          id="searchInput"
+          class="command-input"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Describe a vibe, scene, style, or budget..."
+          aria-label="Search portfolio"
+        >
+        <button class="command-clear" id="clearSearchBtn" aria-label="Clear search" title="Clear">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+        <kbd class="ui-kbd" id="searchKbd">/</kbd>
+      </div>
+
+      <!-- Subtle Suggestions OR Detected Intent -->
+      <div class="intent-bar" id="intentRow"></div>
+    </section>
+
+    <!-- Single-Line Minimal Control Bar -->
+    <section class="controls-bar">
+      <!-- ShadCN Animated Tabs -->
+      <div class="ui-tabs" id="mediaTabs" role="tablist">
+        <div class="ui-tabs-indicator" id="mediaTabIndicator" aria-hidden="true"></div>
+        <button class="ui-tab active" role="tab" data-media="all">All <span class="tab-num" id="tabCountAll">580</span></button>
+        <button class="ui-tab" role="tab" data-media="video">Videos <span class="tab-num" id="tabCountVideo">284</span></button>
+        <button class="ui-tab" role="tab" data-media="image">Designs <span class="tab-num" id="tabCountImage">283</span></button>
+        <button class="ui-tab" role="tab" data-media="pdf">Storyboards <span class="tab-num" id="tabCountPdf">13</span></button>
+        <button class="ui-tab" role="tab" data-media="favorites">Saved <span class="tab-num" id="tabCountFav">0</span></button>
+      </div>
+
+      <div class="controls-right">
+        <button class="ui-btn ui-btn-outline ui-btn-sm" id="filterToggleBtn" aria-expanded="false">
+          <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          <span>Filters</span>
+          <span class="filter-dot" id="filterCountBadge"></span>
+        </button>
+
+        <button class="ui-btn ui-btn-ghost ui-btn-sm" id="resetFiltersBtn" style="display:none">
+          Reset
+        </button>
+
+        <div class="ui-separator-v" aria-hidden="true"></div>
+
+        <!-- Compact View Switcher -->
+        <div class="ui-tabs ui-tabs-compact" id="viewTabs" role="tablist" aria-label="View mode">
+          <button class="ui-tab active" data-view="grid" title="Visual Grid" aria-label="Visual Grid">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+          </button>
+          <button class="ui-tab" data-view="table" title="List View" aria-label="List View">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg>
+          </button>
+          <button class="ui-tab" data-view="albums" title="39 Albums & Rates" aria-label="Albums">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collapsible ShadCN Filter Panel (Hidden by Default) -->
+    <section class="filter-collapse" id="filterPanel" aria-hidden="true">
+      <div class="filter-collapse-inner">
+        <div class="filter-surface">
+          <div class="filter-grid">
+            <div class="filter-field">
+              <label for="albumSelect" class="ui-label">Album</label>
+              <select class="ui-select" id="albumSelect"></select>
+            </div>
+            <div class="filter-field">
+              <label for="industrySelect" class="ui-label">Industry</label>
+              <select class="ui-select" id="industrySelect"></select>
+            </div>
+            <div class="filter-field">
+              <label for="orientationSelect" class="ui-label">Format</label>
+              <select class="ui-select" id="orientationSelect">
+                <option value="all">All formats</option>
+                <option value="Landscape">Landscape (16:9)</option>
+                <option value="Portrait">Vertical / Reels (9:16)</option>
+                <option value="Square">Square (1:1)</option>
+              </select>
+            </div>
+            <div class="filter-field">
+              <label for="budgetSelect" class="ui-label">Rate</label>
+              <select class="ui-select" id="budgetSelect">
+                <option value="all">Any rate</option>
+                <option value="under100">Up to $100</option>
+                <option value="100to300">$100 – $300</option>
+                <option value="301to1000">$301 – $1,000</option>
+                <option value="over1000">$1,000+</option>
+              </select>
+            </div>
+            <div class="filter-field">
+              <label for="sortSelect" class="ui-label">Sort</label>
+              <select class="ui-select" id="sortSelect">
+                <option value="relevance">Best match</option>
+                <option value="rateAsc">Rate: Low to high</option>
+                <option value="rateDesc">Rate: High to low</option>
+                <option value="durationDesc">Longest first</option>
+                <option value="album">Album order</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Minimal Status Line -->
+    <div class="status-line">
+      <span id="resultsSummary" class="status-text"></span>
+    </div>
+
+    <!-- Main Gallery / Table / Albums Surface -->
+    <div id="vaultContent" class="vault-content"></div>
+  </main>
+
+  <!-- ShadCN Dialog: Asset Inspector -->
+  <div class="ui-dialog-overlay" id="inspectorModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="ui-dialog">
+      <div class="ui-dialog-header">
+        <div class="ui-dialog-heading">
+          <span class="ui-badge ui-badge-secondary" id="modalUniqueCat"></span>
+          <h2 class="ui-dialog-title" id="modalTitle"></h2>
+        </div>
+        <button class="ui-btn ui-btn-ghost ui-btn-icon" id="closeModalBtn" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="ui-dialog-body">
+        <div class="inspector-grid">
+          <!-- Left Column: Media + Actions -->
+          <div class="inspector-media-col">
+            <div class="inspector-preview" id="modalMediaBox"></div>
+            <div class="inspector-primary-actions">
+              <a class="ui-btn ui-btn-primary" id="modalWatchBtn" target="_blank" rel="noopener" style="flex:1">
+                <span>Open original</span>
+                <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+              </a>
+              <button class="ui-btn ui-btn-outline" id="modalCopyBtn" title="Copy direct link">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                <span>Copy</span>
+              </button>
+              <button class="ui-btn ui-btn-outline" id="modalPitchBtn">+ Pitch</button>
+              <button class="ui-btn ui-btn-outline ui-btn-icon" id="modalFavBtn" title="Save" aria-label="Save">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Column: Clean Details + Quote -->
+          <div class="inspector-info-col">
+            <p class="inspector-summary" id="modalSummary"></p>
+
+            <div class="ui-separator"></div>
+
+            <dl class="specs-list" id="modalSpecs"></dl>
+
+            <div class="ui-separator"></div>
+
+            <!-- Compact Quote Bar -->
+            <div class="quote-bar">
+              <div>
+                <div class="quote-label">Estimate</div>
+                <div class="quote-rate" id="modalRateDisplay"></div>
+              </div>
+              <div class="quote-controls">
+                <input type="number" id="quoteQty" class="ui-input quote-input" min="0.5" step="0.5" value="1" aria-label="Units or minutes">
+                <span class="quote-eq">=</span>
+                <span class="quote-total" id="quoteTotal">$0</span>
+              </div>
+            </div>
+
+            <!-- Collapsible Edit Disclosure -->
+            <details class="edit-disclosure" id="editDisclosure">
+              <summary class="edit-summary">
+                <span>Edit category &amp; search tags</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </summary>
+              <div class="edit-fields">
+                <div class="field-group">
+                  <label class="ui-label" for="editUniqueCat">Unique category</label>
+                  <input class="ui-input" id="editUniqueCat">
+                </div>
+                <div class="field-group">
+                  <label class="ui-label" for="editKeywords">Vague-search keywords</label>
+                  <textarea class="ui-textarea" id="editKeywords" rows="2"></textarea>
+                </div>
+                <div class="field-group">
+                  <label class="ui-label" for="editNotes">Private note</label>
+                  <input class="ui-input" id="editNotes" placeholder="Internal note...">
+                </div>
+                <button class="ui-btn ui-btn-primary ui-btn-sm" id="saveEditsBtn">Save changes</button>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <!-- Similar Items Rail -->
+        <div class="similar-section">
+          <div class="similar-heading">Similar in vault</div>
+          <div class="similar-grid" id="similarGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ShadCN Sheet: Client Pitch Shortlist -->
+  <div class="ui-sheet-overlay" id="pitchOverlay" aria-hidden="true"></div>
+  <aside class="ui-sheet" id="pitchDrawer" role="dialog" aria-label="Client Pitch Shortlist" aria-hidden="true">
+    <div class="ui-sheet-header">
+      <div>
+        <h2 class="ui-sheet-title">Client Pitch</h2>
+        <p class="ui-sheet-desc">Shortlisted samples ready to copy &amp; send.</p>
+      </div>
+      <button class="ui-btn ui-btn-ghost ui-btn-icon" id="closePitchBtn" aria-label="Close shortlist">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="ui-sheet-body" id="pitchDrawerBody"></div>
+
+    <div class="ui-sheet-footer">
+      <div class="sheet-total-row">
+        <span class="sheet-total-label">Estimated total</span>
+        <span class="sheet-total-val" id="pitchTotalEst">$0</span>
+      </div>
+      <div class="sheet-btn-row">
+        <button class="ui-btn ui-btn-primary" id="copyPitchLinksBtn" style="flex:1">Copy links</button>
+        <button class="ui-btn ui-btn-outline" id="copyPitchQuoteBtn" style="flex:1">Copy + rates</button>
+      </div>
+      <button class="ui-btn ui-btn-ghost ui-btn-sm" id="clearPitchBtn" style="width:100%">Clear shortlist</button>
+    </div>
+  </aside>
+
+  </div><!-- /#appShell -->
+
+  <!-- Sonner-style ShadCN Toast -->
+  <div class="ui-toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="vault-data.enc.js"></script>
+  <script src="search-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
